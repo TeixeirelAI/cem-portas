@@ -66,7 +66,7 @@ button{font:700 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);border:0;
 #start .tip{margin:0 0 16px;background:#1b0a16c8;border-radius:12px;padding:12px 16px;font-size:15px;order:1;max-width:330px}#start .main{order:2}
 #start p{margin:10px 0 auto;max-width:300px;font-size:17px}
 </style>
-<section id="start"><h1>Cem portas</h1><p>Todas trancadas. Atrás da última há um prémio à tua espera.</p><p class="tip">Vais ter de inclinar, rodar e abanar o telemóvel. Aceita o acesso ao movimento e bloqueia a rotação do ecrã.</p><button class="main" id="play">Jogar</button></section>
+<section id="start"><h1>Cem portas</h1><p>Todas trancadas. Atrás da última há um prémio à tua espera.</p><p class="tip">Aceita as permissões e bloqueia a rotação do ecrã.</p><button class="main" id="play">Jogar</button></section>
 
 <style>
 #win{position:fixed;inset:0;z-index:5;overflow:auto;background:radial-gradient(circle at 50% 40%,#ffd968,#f0962e 55%,#c9502a);color:#3a1010;display:grid;place-items:center;align-content:center;gap:16px;padding:18px;text-align:center}
@@ -288,7 +288,7 @@ const torchLv=(ord,pos,full)=>({hk:'j',tilt:1,tick(s,dt,g){if(live&&s.full&&!s.o
   `<g clip-path="url(#tp)" style="pointer-events:none">${ord.map((o,i)=>{const[x,y]=PP[pos[i]];return C(x,y,29,'#1b0a16')+arrow(x,y-4,o,'#9dffb0')+T(x,y+25,14,'#9dffb0',i+1)}).join('')}</g>`+lamp(316,280,s.on),
   C(180,268,69,'#a8741a')+C(180,265,69,'#f7c548')+C(180,265,63,'#8c1730')+Object.entries({u:[180,224],r:[221,265],d:[180,306],l:[139,265]}).map(([k,[x,y]])=>btn('d'+k,DN[k],C(x,y+3,21,'#0005')+C(x,y,21,'#fff4e2')+arrow(x,y,k,'#8c1730',.85))).join('')+ord.map((_,i)=>C(180+(i-(ord.length-1)/2)*18,364,6,'#a8741a')+C(180+(i-(ord.length-1)/2)*18,364,4,i<s.p.length?'#7dff9a':'#5a2a10')).join('')]},
  act(a,s){if(a==='rug'||a==='pic'){s[a]=1;snd('slide')}else if(a==='i:pilha'){s.pil=1;take('pilha')}else if(a==='i:lanterna'){s.lan=1;take('lanterna')}else if(a==='i:acesa'){s.lan=s.full=1;take('acesa');say('Uma lanterna. Só ajuda às escuras.')}
-  else if(a==='sw'){s.on=s.on?0:1;snd('click');if(!s.on)say(s.full?live?'Inclina o telemóvel para apontar a lanterna.':'Passa o dedo pelas paredes.':'Não se vê nada. Falta uma luz.')}
+  else if(a==='sw'){s.on=s.on?0:1;snd('click');if(!s.on)say(s.full?live?'A lanterna ilumina as paredes.':'Passa o dedo pelas paredes.':'Não se vê nada. Falta uma luz.')}
   else if(a[0]==='d'&&a.length===2){s.p.push(a[1]);snd('click');if(s.p.length===ord.length){if(s.p.join('')===ord.join(''))open();else{s.p=[];bad('As setas não são essas.')}}}
   else if(a==='door')say('Setas, por uma certa ordem.')},
  mix(a,b,s){if([a,b].sort().join()==='lanterna,pilha'){inv=['acesa'];sel=null;s.full=1;snd('pick');say('A lanterna acendeu. Só ajuda às escuras.');return 1}},
@@ -399,7 +399,7 @@ const keysLv=(ks,k)=>({noknob:1,init:()=>({}),
 const near=(k,t)=>{const e=$(k);if(e)e.setAttribute('transform',t)};
 const beamTo=(s,x,y)=>{s.tx=Math.round(x);s.ty=Math.round(y);room.querySelectorAll('.tc').forEach(c=>{c.setAttribute('cx',s.tx);c.setAttribute('cy',s.ty)})};
 const tiltBeam=(s,g)=>beamTo(s,Math.max(10,Math.min(350,180+g.x*440)),Math.max(20,Math.min(560,250+g.y*560)));
-const neutral=()=>{calib=true;say('Posição neutra marcada. Inclina a partir daqui.')};
+const neutral=()=>{calib=true;say('Está trancada.')};
 const T1={noknob:1,tilt:1};
 /* labirinto com bola */
 const mazeLv=(seed,W,H,nt)=>{const r=rng(seed),c=Math.min(138/W,224/H),ox=180-W*c/2,oy=165,br=c*.25,N=W*H,op=new Set(),seen=new Set([0]),st=[0];
@@ -451,7 +451,7 @@ const pendLv=q=>({...T1,deco:'R',tk:'pend',q,init:()=>({n:0,h:0}),
  draw:s=>[`<g transform="rotate(-4 45 215)">`+R(7,150,76,30+q.length*32,'#0003',3)+R(5,146,76,30+q.length*32,'#fff1b0',3)+C(43,154,5,'#e2432c')+q.map((n,i)=>T(43,192+i*32,27,'#8c1730',n,'g')).join('')+'</g>',
   P('M180 160L104 282Q180 338 256 282Z','#0004')+range(7).map(i=>{const a=(i-3)*12*Math.PI/180;return C(180+124*Math.sin(a),160+124*Math.cos(a),11,i+1===q[s.n]&&s.h?'#7dff9a':'#fff4e2')+T(180+124*Math.sin(a),165.5+124*Math.cos(a),16,'#2a1020',i+1)}).join('')+`<g id="pd" transform="rotate(0 180 160)">${L('M180 160V248','#f7c548',4)+C(180,252,13,'#a8741a')+C(180,250,13,'#f7c548')+C(176,246,4,'#fff3c4')}</g>`+C(180,160,7,'#d99a2b')+R(125,342,110,14,'#1b0a16',7)+`<g transform="translate(127 344)"><g id="pr" transform="scale(${Math.min(1,s.h/1.1)} 1)">${R(0,0,106,10,'#7dff9a',5)}</g></g>`+q.map((_,i)=>C(180+(i-(q.length-1)/2)*18,376,5,i<s.n?'#7dff9a':'#1b0a16')).join('')],
  tick(s,dt,g){const a=Math.max(-42,Math.min(42,g.a));near('pd',`rotate(${-a} 180 160)`);s.h=Math.abs(a-(q[s.n]-4)*12)<4.5?s.h+dt:0;near('pr',`scale(${Math.min(1,s.h/1.1)} 1)`);if(s.h>1.1){s.h=0;s.n++;snd('pick');s.n===q.length?open():draw()}},
- act(a){if(a==='door')say('Segura o telemóvel ao alto e roda-o, como um volante.')},hint:'O pêndulo aponta sempre para o chão. Roda o telemóvel até ele parar em cada número do papel, por ordem.',sol:['?']});
+ act(a){if(a==='door')say('O pêndulo tem de parar nos números certos.')},hint:'O pêndulo aponta sempre para o chão. Roda o telemóvel até ele parar em cada número do papel, por ordem.',sol:['?']});
 /* lanterna presa ao telemóvel */
 const beamLv=(want,pos)=>({...T1,tk:'none',init:()=>({v:rep(0,want.length),tx:180,ty:250}),
  draw:s=>['<defs><radialGradient id="tg2"><stop offset=".55" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>'+`<mask id="tm" maskUnits="userSpaceOnUse" x="-1500" y="-900" width="3360" height="2300">${R(-1500,-900,3360,2300,'#fff')}<circle class="tc" cx="${s.tx}" cy="${s.ty}" r="66" fill="url(#tg2)"/></mask><clipPath id="tp"><circle class="tc" cx="${s.tx}" cy="${s.ty}" r="58"/></clipPath></defs>`+R(-1500,-900,3360,2300,'#08040f',0,`mask="url(#tm)" class="m" style="opacity:${s.open?0:.9};pointer-events:none"`)+
@@ -696,7 +696,7 @@ const padSet=(x,y)=>{E+=Math.hypot(x-pd.x,y-pd.y)*.22;pd.x=x;pd.y=y;pad.firstEle
 const padMove=e=>{const b=pad.getBoundingClientRect();let x=(e.clientX-b.x-b.width/2)/34,y=(e.clientY-b.y-b.height/2)/34;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}padSet(x,y)};
 pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);padMove(e)});pad.addEventListener('pointermove',e=>{if(e.buttons)padMove(e)});for(const n of['pointerup','pointercancel'])pad.addEventListener(n,()=>padSet(0,0));
 const kd={};for(const n of['keydown','keyup'])addEventListener(n,e=>{if(pad.hidden||dlg.open||!/^Arrow/.test(e.key))return;e.preventDefault();kd[e.key]=n==='keydown'?1:0;padSet((kd.ArrowRight||0)-(kd.ArrowLeft||0),(kd.ArrowDown||0)-(kd.ArrowUp||0))});
-function intro(){padShow();if(LV[lv].tick&&!s.open&&(live||!pad.hidden))say(live?'Esta porta sente o movimento do telemóvel.':'Sem sensor de movimento: usa o comando redondo.')}
+function intro(){padShow()}
 
 (function spin(){const v=LV[lv].spin,n=v&&$('nd');if(n&&!s.open)n.setAttribute('transform',`rotate(${needle(v)} 180 232)`);requestAnimationFrame(spin)})();
 
