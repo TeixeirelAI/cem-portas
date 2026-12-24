@@ -49,16 +49,12 @@ button{font:700 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);border:0;
 #bag button[aria-pressed=true]{background:#7a4a12;box-shadow:inset 0 0 0 4px var(--gold)}
 #bag svg{width:48px;height:48px;display:block}
 #pad{position:fixed;z-index:2;left:0;right:0;margin:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:104px;height:104px;border-radius:50%;background:#1b0a16b8;box-shadow:inset 0 0 0 3px #fff6;touch-action:none;cursor:grab}
-#toast.hi{bottom:auto;top:calc(68px + env(safe-area-inset-top,0px))}
 #pad b{position:absolute;inset:32px;border-radius:50%;background:var(--gold);box-shadow:0 3px 0 #a8741a}
-#toast{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;max-width:min(420px,calc(100% - 32px));background:#1b0a16f0;padding:10px 18px;border-radius:12px;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
-#toast.on{opacity:1}
 </style>
 <div id="stage"><svg id="room" viewBox="0 0 360 600" role="group" aria-label="Sala"></svg></div>
 <div id="hud" hidden><span id="lvl"></span><button id="hint">Pista</button><button id="menu">Menu</button></div>
 <div id="bag" hidden aria-label="Objetos"></div>
 <div id="pad" hidden role="img" aria-label="Comando de inclinação: arrasta ou usa as setas do teclado"><b></b></div>
-<div id="toast" role="status"></div>
 
 <style>
 #start{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(5vh + env(safe-area-inset-top,0px)) 20px calc(5vh + env(safe-area-inset-bottom,0px));background:linear-gradient(#5a1220e6,#5a122000 38%,#0000 70%,#1b0a16d0)}
@@ -362,7 +358,7 @@ const MC=['#e2432c','#f7c548','#3f7fd6','#35a06a','#f0f0f0','#b06ad0'];
 const masLv=(c,n)=>({hk:'j',noknob:1,deco:'LR',init:()=>({h:[],p:[]}),
  draw:s=>{const k=c.length,row=(p,y)=>range(k).map(i=>{const v=p[i];return C(127+i*21,y,9,v===undefined?'#1b0a16':MC[v])+(v===undefined?'':T(127+i*21,y+4.5,12,'#1b0a16','ABCDEF'[v]))}).join('');return['',R(110,142,140,136,'#0006',8)+range(5).map(i=>{const h=s.h[i];return row(h?h.p:[],157+i*26)+range(k).map(j=>C(216+j%2*14,151+i*26+(j>1)*12,4.5,h?j<h.a?'#7dff9a':j<h.a+h.b?'#fff':'#0008':'#0008')).join('')}).join('')+R(114,284,100,30,'#fff3',8)+row(s.p,299)+btn('bk','Apagar',R(216,284,34,30,'#e2432c',7)+L('M227 293l12 12M239 293l-12 12','#fff',3))+
   range(n).map(i=>{const x=134+i%3*46,y=343+(i>2)*46;return btn('m'+i,'Cor '+'ABCDEF'[i],C(x,y+3,20,'#0005')+C(x,y,20,MC[i])+T(x,y+6,17,'#1b0a16','ABCDEF'[i]))}).join('')]},
- act(a,s){if(a==='bk'){s.p.pop();snd('tick')}else if(a[0]==='m'){const i=+a[1];if(s.p.includes(i))return say('Não há cores repetidas.');s.p.push(i);snd('click');if(s.p.length===c.length){const g=s.p.filter((v,j)=>c[j]===v).length;if(g===c.length)return open();if(s.h.length===5)s.h.shift();s.h.push({p:s.p,a:g,b:s.p.filter(v=>c.includes(v)).length-g});s.p=[];snd('bad')}}else if(a==='door')say('Experimenta uma combinação de cores.')},
+ act(a,s){if(a==='bk'){s.p.pop();snd('tick')}else if(a[0]==='m'){const i=+a[1];if(s.p.includes(i))return bad();s.p.push(i);snd('click');if(s.p.length===c.length){const g=s.p.filter((v,j)=>c[j]===v).length;if(g===c.length)return open();if(s.h.length===5)s.h.shift();s.h.push({p:s.p,a:g,b:s.p.filter(v=>c.includes(v)).length-g});s.p=[];snd('bad')}}else if(a==='door')say('Experimenta uma combinação de cores.')},
  hints:['Verde: cor certa no sítio certo. Branco: cor certa no sítio errado. Os pontos não dizem qual é.',`São ${c.length} cores diferentes. A primeira é ${'ABCDEF'[c[0]]}.`,`A combinação é ${c.map(i=>'ABCDEF'[i]).join(' ')}.`],sol:c.map(i=>'m'+i)});
 /* jarros */
 const jugLv=(A,B,G)=>{const st=(v,a)=>{let[x,y]=v;if(a==='e0')x=A;if(a==='e1')y=B;if(a==='z0')x=0;if(a==='z1')y=0;if(a==='j0'){const t=Math.min(x,B-y);x-=t;y+=t}if(a==='j1'){const t=Math.min(y,A-x);y-=t;x+=t}return[x,y]};
@@ -605,19 +601,20 @@ const deco=(l,i)=>{const d=l.deco||'',a=(i*3+2)%11,b=(a+4+i%3)%11;return(d.inclu
 
 /* ---------- motor ---------- */
 let live=false,calib=true,used={};
-let lv=0,max=0,s={},inv=[],sel=null,busy=false,won='',mute=false,ac,tt;
+let lv=0,max=0,s={},inv=[],sel=null,busy=false,won='',mute=false,ac;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({ver:2,lv,max,s,inv,won,mute,used}))}catch{}};
 function tone(f,t=.12,type='sine',v=.16,at=0,to){if(mute||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+t)}
 const SND={tick:()=>tone(900,.04,'square',.05),click:()=>tone(420,.07,'triangle',.2),slide:()=>tone(160,.25,'triangle',.2,0,90),pick:()=>[660,990].forEach((f,i)=>tone(f,.15,'sine',.16,i*.08)),bad:()=>tone(170,.28,'sawtooth',.08,0,95),crash:()=>[1900,1300,2400,900].forEach((f,i)=>tone(f,.1,'square',.06,i*.04)),fire:()=>tone(90,.5,'sawtooth',.07,0,260),open:()=>{tone(110,.7,'sawtooth',.05,0,170);[523,659,784].forEach((f,i)=>tone(f,.3,'sine',.14,.15+i*.1))},win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.35,'triangle',.18,i*.14))};
 const snd=k=>SND[k]();
 function note(n){tone([392,494,587,740][n],.45,'triangle',.25);const e=room.querySelector(`[data-a=n${n}]`);if(!e)return;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),380)}
-function say(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2800)}
-function bad(m){snd('bad');say(m);const l=$('stage');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake')}
-const locked=()=>{snd('bad');say('Está trancada.')};
+/* sem mensagens nas portas: os textos de say() ficam só como notas no código */
+const say=()=>{};
+function bad(){snd('bad');const l=$('stage');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake')}
+const locked=()=>bad();
 const take=n=>{inv.push(n);snd('pick')};
 function use(n,keep){inv=inv.filter(x=>x!==n);sel=null;if(!keep)open()}
-function open(){if(s.open)return;s.open=1;inv=[];sel=null;snd('open');setTimeout(padShow);$('toast').classList.remove('on');draw();save()}
+function open(){if(s.open)return;s.open=1;inv=[];sel=null;snd('open');setTimeout(padShow);draw();save()}
 
 /* atualiza só o que mudou, para as transições funcionarem */
 function morph(a,b){
@@ -691,7 +688,7 @@ const smooth={};
 (function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;const g=grav(dt),k=force?1:1-Math.exp(-14*dt);for(const n in g)smooth[n]=n==='e'?g.e:(smooth[n]??g[n])+(g[n]-(smooth[n]??g[n]))*k;
  const l=LV[lv];if(l.tick&&!s.open&&!busy&&!dlg.open&&$('start').hidden&&$('win').hidden)l.tick(s,dt,smooth);requestAnimationFrame(loop)})(0);
 /* comando no ecrã, só quando não há sensor */
-const pad=$('pad');function padShow(){setTimeout(()=>$('toast').classList.toggle('hi',!pad.hidden));pad.hidden=live||!LV[lv].tick||!!s.open||$('hud').hidden||(!!LV[lv].hk&&!LV[lv].tk)}
+const pad=$('pad');function padShow(){pad.hidden=live||!LV[lv].tick||!!s.open||$('hud').hidden||(!!LV[lv].hk&&!LV[lv].tk)}
 const padSet=(x,y)=>{E+=Math.hypot(x-pd.x,y-pd.y)*.22;pd.x=x;pd.y=y;pad.firstElementChild.style.transform=`translate(${x*32}px,${y*32}px)`};
 const padMove=e=>{const b=pad.getBoundingClientRect();let x=(e.clientX-b.x-b.width/2)/34,y=(e.clientY-b.y-b.height/2)/34;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}padSet(x,y)};
 pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);padMove(e)});pad.addEventListener('pointermove',e=>{if(e.buttons)padMove(e)});for(const n of['pointerup','pointercancel'])pad.addEventListener(n,()=>padSet(0,0));
